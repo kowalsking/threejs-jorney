@@ -2,38 +2,6 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
 /**
- * Texture
- */
-
-const loadingManager = new THREE.LoadingManager()
-
-const textureLoader = new THREE.TextureLoader(loadingManager)
-const colorTexture = textureLoader.load('/textures/minecraft.png ')
-const alphaTexture = textureLoader.load('/textures/door/alpha.jpg')
-const normalTexture = textureLoader.load('/textures/door/normal.jpg')
-const ambientOcclusionTexture = textureLoader.load(
-  '/textures/door/ambientOcclusion.jpg',
-)
-const metalnessTexture = textureLoader.load('/textures/door/metalnessl.jpg')
-const roughnessTexture = textureLoader.load('/textures/door/normal.roughnessg')
-
-// colorTexture.repeat.x = 2
-// colorTexture.repeat.y = 3
-// colorTexture.wrapS = THREE.RepeatWrapping
-// colorTexture.wrapT = THREE.RepeatWrapping
-
-// colorTexture.offset.x = 0.5
-// colorTexture.offset.y = 0.5
-
-// colorTexture.rotation = Math.PI * 0.25
-// colorTexture.center.x = 0.5
-// colorTexture.center.y = 0.5
-
-// colorTexture.generateMipmaps = false
-// colorTexture.minFilter = THREE.NearestFilter
-colorTexture.magFilter = THREE.NearestFilter
-
-/**
  * Base
  */
 // Canvas
@@ -42,13 +10,40 @@ const canvas = document.querySelector('canvas.webgl')
 // Scene
 const scene = new THREE.Scene()
 
+const textureLoader = new THREE.TextureLoader()
+
+const doorColorTexture = textureLoader.load('./texture/door/color.jpg')
+const doorAlphaTexture = textureLoader.load('./texture/door/alpha.jpg')
+const doorAmbientOcclusionTexture = textureLoader.load(
+  './texture/door/ambientOcclusion.jpg',
+)
+const doorHeightTexture = textureLoader.load('./texture/door/height.jpg')
+const doorNormalTexture = textureLoader.load('./texture/door/normal.jpg')
+const doorMetalnessTexture = textureLoader.load('./texture/door/metalness.jpg')
+const doorRoughnessTexture = textureLoader.load('./texture/door/roughness.jpg')
+const matcapTexture = textureLoader.load('./texture/matcaps/1.png')
+const gradientTexture = textureLoader.load('./texture/gradients/3.png')
+
 /**
- * Object
+ * Objects
  */
-const geometry = new THREE.BoxGeometry(1, 1, 1)
-const material = new THREE.MeshBasicMaterial({ map: colorTexture })
-const mesh = new THREE.Mesh(geometry, material)
-scene.add(mesh)
+
+const material = new THREE.MeshBasicMaterial()
+
+const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), material)
+
+sphere.position.x = -1.5
+
+const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material)
+
+const torus = new THREE.Mesh(
+  new THREE.TorusGeometry(0.3, 0.2, 16, 32),
+  material,
+)
+
+torus.position.x = 1.5
+
+scene.add(sphere, plane, torus)
 
 /**
  * Sizes
@@ -84,7 +79,7 @@ const camera = new THREE.PerspectiveCamera(
 )
 camera.position.x = 1
 camera.position.y = 1
-camera.position.z = 1
+camera.position.z = 2
 scene.add(camera)
 
 // Controls
@@ -107,6 +102,14 @@ const clock = new THREE.Clock()
 
 const tick = () => {
   const elapsedTime = clock.getElapsedTime()
+
+  sphere.rotation.y = 0.1 * elapsedTime
+  plane.rotation.y = 0.1 * elapsedTime
+  torus.rotation.y = 0.1 * elapsedTime
+
+  sphere.rotation.x = -0.15 * elapsedTime
+  plane.rotation.x = -0.15 * elapsedTime
+  torus.rotation.x = -0.15 * elapsedTime
 
   // Update controls
   controls.update()
