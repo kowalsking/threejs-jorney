@@ -25,7 +25,7 @@ const doorHeightTexture = textureLoader.load('./textures/door/height.jpg')
 const doorNormalTexture = textureLoader.load('./textures/door/normal.jpg')
 const doorMetalnessTexture = textureLoader.load('./textures/door/metalness.jpg')
 const doorRoughnessTexture = textureLoader.load('./textures/door/roughness.jpg')
-const matcapTexture = await textureLoader.load('./textures/matcaps/1.png')
+const matcapTexture = textureLoader.load('./textures/matcaps/3.png')
 const gradientTexture = textureLoader.load('./textures/gradients/3.png')
 
 doorColorTexture.colorSpace = THREE.SRGBColorSpace
@@ -37,12 +37,22 @@ matcapTexture.colorSpace = THREE.SRGBColorSpace
 
 // const material = new THREE.MeshBasicMaterial({ map: doorColorTexture })
 
-const material = new THREE.MeshBasicMaterial()
+// MeshBasicMaterial
+// const material = new THREE.MeshBasicMaterial()
 // material.map = doorColorTexture
 // material.color = new THREE.Color('green')
 // material.wireframe = true
-material.transparent = true
-material.opacity = 0.5
+// material.transparent = true
+// material.opacity = 0.5
+// material.alphaMap = doorAlphaTexture
+// material.side = THREE.DoubleSide
+
+// MeshNormalMaterial
+// const material = new THREE.MeshNormalMaterial()
+
+// MeshMatcapMaterial
+const material = new THREE.MeshMatcapMaterial()
+material.matcap = matcapTexture
 
 const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), material)
 
