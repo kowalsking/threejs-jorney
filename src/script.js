@@ -51,8 +51,11 @@ matcapTexture.colorSpace = THREE.SRGBColorSpace
 // const material = new THREE.MeshNormalMaterial()
 
 // MeshMatcapMaterial
-const material = new THREE.MeshMatcapMaterial()
-material.matcap = matcapTexture
+// const material = new THREE.MeshMatcapMaterial()
+// material.matcap = matcapTexture
+
+// MeshDepthMaterial
+const material = new THREE.MeshDepthMaterial()
 
 const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), material)
 
