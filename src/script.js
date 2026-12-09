@@ -10,6 +10,10 @@ const canvas = document.querySelector('canvas.webgl')
 // Scene
 const scene = new THREE.Scene()
 
+/**
+ * Textures
+ */
+
 const textureLoader = new THREE.TextureLoader()
 
 const doorColorTexture = textureLoader.load('./texture/door/color.jpg')
