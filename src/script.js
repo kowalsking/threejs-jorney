@@ -38,8 +38,11 @@ matcapTexture.colorSpace = THREE.SRGBColorSpace
 // const material = new THREE.MeshBasicMaterial({ map: doorColorTexture })
 
 const material = new THREE.MeshBasicMaterial()
-material.map = doorColorTexture
-material.color = new THREE.Color('green')
+// material.map = doorColorTexture
+// material.color = new THREE.Color('green')
+// material.wireframe = true
+material.transparent = true
+material.opacity = 0.5
 
 const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), material)
 
