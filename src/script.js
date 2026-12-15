@@ -15,6 +15,7 @@ const canvas = document.querySelector('canvas.webgl')
 
 // Scene
 const scene = new THREE.Scene()
+const movingParts = []
 
 // Axes helper
 // const axesHelper = new THREE.AxesHelper()
@@ -51,23 +52,38 @@ fontLoader.load('/fonts/helvetiker_regular.typeface.json', (font) => {
   //   -(textGeometry.boundingBox.max.y - 0.04) * 0.5,
   //   -(textGeometry.boundingBox.max.z - 0.03) * 0.5,
   // )
-  textGeometry.center()
-  console.log(textGeometry.boundingBox)
+  const center = textGeometry.center()
+  console.log(textGeometry.boundingBox, center)
 
   const material = new THREE.MeshMatcapMaterial()
   material.matcap = matcapTexture
+  material.side = THREE.DoubleSide
   // textMaterial.wireframe = true
   const text = new THREE.Mesh(textGeometry, material)
   scene.add(text)
 
   const donutGeometry = new THREE.TorusGeometry(0.3, 0.2, 20, 45)
 
+  const distance = {
+    max: 10,
+    min: 3,
+  }
+
   for (let i = 0; i < 300; i++) {
     const donut = new THREE.Mesh(donutGeometry, material)
+    movingParts.push(donut)
 
-    donut.position.x = (Math.random() - 0.5) * 10
-    donut.position.y = (Math.random() - 0.5) * 10
-    donut.position.z = (Math.random() - 0.5) * 10
+    donut.position.randomDirection()
+
+    const radius = distance.min + Math.random() * (distance.max - distance.min)
+    donut.position.multiplyScalar(radius)
+    // donut.position.x = (Math.random() - 0.5) * (Math.random() * 7 + 3)
+    // donut.position.y = (Math.random() - 0.5) * (Math.random() * 7 + 3)
+    // donut.position.z = (Math.random() - 0.5) * (Math.random() * 7 + 3)
+
+    // donut.position.x = 2
+    // donut.position.y = 1
+    // donut.position.z   = 1
 
     donut.rotation.x = Math.random() * Math.PI
     donut.rotation.y = Math.random() * Math.PI
@@ -134,11 +150,24 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
  */
 const clock = new THREE.Clock()
 
+const randFloat = (min, max) => Math.random() * (max - min) + min
+const rotationSpeed = {
+  x: randFloat(-1, 1),
+  y: randFloat(-1.5, 1.5),
+  z: randFloat(-0.5, 0.5),
+}
+
 const tick = () => {
-  const elapsedTime = clock.getElapsedTime()
+  const elapsedTime = clock.getDelta()
 
   // Update controls
   controls.update()
+
+  movingParts.forEach((part) => {
+    // part.rotation.x += Math.sin(elapsedTime * rotationSpeed.x)
+    part.rotation.y += Math.sin(elapsedTime * rotationSpeed.y)
+    // part.rotation.z += Math.sin(elapsedTime * rotationSpeed.z)
+  })
 
   // Render
   renderer.render(scene, camera)
