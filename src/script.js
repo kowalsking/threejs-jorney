@@ -15,6 +15,48 @@ const canvas = document.querySelector('canvas.webgl')
 // Scene
 const scene = new THREE.Scene()
 
+// Fog
+const fog = new THREE.Fog('#262837', 1, 10)
+scene.fog = fog
+
+// Textures
+const textureLoader = new THREE.TextureLoader()
+const doorColorTexture = textureLoader.load('./textures/door/color.webp')
+const doorAlphaTexture = textureLoader.load('./textures/door/alpha.webp')
+const doorAmbientOcclusionTexture = textureLoader.load(
+  './textures/door/ambientOcclusion.webp',
+)
+const doorHeightTexture = textureLoader.load('./textures/door/height.webp')
+const doorNormalTexture = textureLoader.load('./textures/door/normal.webp')
+const doorMetalnessTexture = textureLoader.load(
+  './textures/door/metalness.webp',
+)
+const doorRoughnessTexture = textureLoader.load(
+  './textures/door/roughness.webp',
+)
+
+const bricksColorTexture = textureLoader.load('/textures/bricks/color.webp')
+const bricksNormalTexture = textureLoader.load('/textures/bricks/normal.webp')
+const bricksRoughtnessTexture = textureLoader.load(
+  '/textures/bricks/roughtness.webp',
+)
+
+const grassColorTexture = textureLoader.load('/textures/grass/color.webp')
+const grassNormalTexture = textureLoader.load('/textures/grass/normal.webp')
+const grassRoughtnessTexture = textureLoader.load(
+  '/textures/grass/roughtness.webp',
+)
+
+grassColorTexture.repeat.set(8, 8)
+grassNormalTexture.repeat.set(8, 8)
+grassRoughtnessTexture.repeat.set(8, 8)
+
+grassColorTexture.wrapS = THREE.RepeatWrapping
+grassNormalTexture.wrapS = THREE.RepeatWrapping
+grassRoughtnessTexture.wrapS = THREE.RepeatWrapping
+grassColorTexture.wrapT = THREE.RepeatWrapping
+grassNormalTexture.wrapT = THREE.RepeatWrapping
+grassRoughtnessTexture.wrapT = THREE.RepeatWrapping
 /**
  * House
  */
@@ -26,7 +68,11 @@ scene.add(house)
 // Walls
 const walls = new THREE.Mesh(
   new THREE.BoxGeometry(4, 2.5, 4),
-  new THREE.MeshStandardMaterial({ color: '#ac8e82' }),
+  new THREE.MeshStandardMaterial({
+    map: bricksColorTexture,
+    normalMap: bricksNormalTexture,
+    roughnessMap: bricksRoughtnessTexture,
+  }),
 )
 walls.position.y = 1.25
 house.add(walls)
@@ -42,8 +88,23 @@ house.add(roof)
 
 // Door
 const door = new THREE.Mesh(
-  new THREE.PlaneGeometry(2, 2),
-  new THREE.MeshStandardMaterial({ color: '#aa7b7b' }),
+  new THREE.PlaneGeometry(2.2, 2.2, 100, 100),
+  new THREE.MeshStandardMaterial({
+    map: doorColorTexture,
+    transparent: true,
+    alphaMap: doorAlphaTexture,
+    aoMap: doorAmbientOcclusionTexture,
+    displacementMap: doorHeightTexture,
+    displacementScale: 0.1,
+    normalMap: doorNormalTexture,
+    metalnessMap: doorMetalnessTexture,
+    roughnessMap: doorRoughnessTexture,
+  }),
+)
+
+door.geometry.setAttribute(
+  'uv2',
+  new THREE.Float32BufferAttribute(door.geometry.attributes.uv.array, 2),
 )
 door.position.y = 1
 door.position.z = 2.01
@@ -93,7 +154,11 @@ for (let i = 0; i < 50; i++) {
 // Floor
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(20, 20),
-  new THREE.MeshStandardMaterial({ color: '#a9c388' }),
+  new THREE.MeshStandardMaterial({
+    map: grassColorTexture,
+    normalMap: grassNormalTexture,
+    roughnessMap: grassRoughtnessTexture,
+  }),
 )
 
 floor.rotation.x = -Math.PI * 0.5
@@ -105,13 +170,18 @@ scene.add(floor)
  * Lights
  */
 // Ambient light
-const ambientLight = new THREE.AmbientLight('#ffffff', 0.5)
+const ambientLight = new THREE.AmbientLight('#fb9d5ff', 0.12)
 scene.add(ambientLight)
 
 // Directional light
 const directionalLight = new THREE.DirectionalLight('#ffffff', 1.5)
 directionalLight.position.set(3, 2, -8)
 scene.add(directionalLight)
+
+// Door light
+const doorLight = new THREE.PointLight('#dd7d46', 4, 17)
+doorLight.position.set(0, 2.2, 2.7)
+house.add(doorLight)
 
 /**
  * Sizes
@@ -162,6 +232,7 @@ const renderer = new THREE.WebGLRenderer({
 })
 renderer.setSize(sizes.width, sizes.height)
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+renderer.setClearColor('#262837')
 
 /**
  * Animate
