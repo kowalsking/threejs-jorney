@@ -185,7 +185,7 @@ const ambientLight = new THREE.AmbientLight('#fb9d5ff', 0.12)
 scene.add(ambientLight)
 
 // Directional light
-const directionalLight = new THREE.DirectionalLight('#ffffff', 1.5)
+const directionalLight = new THREE.DirectionalLight('#ffffff', 0.5)
 directionalLight.position.set(3, 2, -8)
 scene.add(directionalLight)
 
